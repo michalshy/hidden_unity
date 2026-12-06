@@ -480,6 +480,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3994717358710876140, guid: 000217a5e1f0335409e13024c78fbdcf, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 6.47
+      objectReference: {fileID: 0}
     - target: {fileID: 6164265779280747838, guid: 000217a5e1f0335409e13024c78fbdcf, type: 3}
       propertyPath: m_Name
       value: sandbox

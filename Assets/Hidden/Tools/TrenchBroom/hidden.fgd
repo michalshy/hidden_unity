@@ -1,12 +1,22 @@
-@SolidClass = worldspawn : "World" []
+// ======================================================================
+// FGD for hidden_unity 0.1.0
+// generated on niedziela, 6 grudnia 2026 19:41
+// ======================================================================
 
-@PointClass size(-16 -16 -36, 16 16 36) color(0 255 0) = info_player_start : "Player start"
+
+
+@SolidClass color(255 0 0) = worldspawn : ""
 [
-    angle(integer) : "Yaw" : 0
+
 ]
 
-@PointClass size(-8 -8 -8, 8 8 8) color(255 255 0) = light : "Light"
+@PointClass size(-16 -16 -16, 16 16 16) color(0 255 0) = info_player_start : ""
 [
-    light(integer) : "Brightness" : 300
-    _color(color1) : "Color" : "1 1 1"
+    angle(integer): "" : 0 : "Player spawn point"
 ]
+
+@PointClass size(-8 -8 -8, 8 8 8) color(255 255 0) = light : ""
+[
+    light(integer): "" : 300 : "Point light"
+]
+

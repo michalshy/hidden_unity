@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5a9c3285f9ebbf4c9457843b92d2da3, type: 3}
+  m_Name: HiddenFgd
+  m_EditorClassIdentifier: Scopa.Runtime::Scopa.ScopaFgdConfigAsset
+  config:
+    exportModels: 1
+    worldspawn:
+      className: worldspawn
+      classType: 1
+      editorSize:
+        m_Center: {x: 0, y: 0, z: 0}
+        m_Extent: {x: 16, y: 16, z: 16}
+      editorColor:
+        serializedVersion: 2
+        rgba: 4278190335
+      editorHelp: 
+      entityPrefab: {fileID: 0}
+      meshPrefab: {fileID: 0}
+      objScale: 0
+      baseIncludes: []
+      properties: []
+    includeFgds: []
+    entityTypes:
+    - className: info_player_start
+      classType: 0
+      editorSize:
+        m_Center: {x: 0, y: 0, z: 0}
+        m_Extent: {x: 16, y: 32, z: 16}
+      editorColor:
+        serializedVersion: 2
+        rgba: 4278255360
+      editorHelp: 
+      entityPrefab: {fileID: 1581592863282159665, guid: f0b598567acb0614baa7e5acb57dd138, type: 3}
+      meshPrefab: {fileID: 0}
+      objScale: 0
+      baseIncludes: []
+      properties:
+      - key: angle
+        type: 1
+        editorLabel: 
+        editorHelp: Player spawn point
+        defaultValue: 0
+        choices: []
+        flags: []
+    - className: light
+      classType: 0
+      editorSize:
+        m_Center: {x: 0, y: 0, z: 0}
+        m_Extent: {x: 8, y: 8, z: 8}
+      editorColor:
+        serializedVersion: 2
+        rgba: 4278255615
+      editorHelp: 
+      entityPrefab: {fileID: 7790865038437858310, guid: b876976284451c24e844ee1ac63776da, type: 3}
+      meshPrefab: {fileID: 0}
+      objScale: 0
+      baseIncludes: []
+      properties:
+      - key: light
+        type: 1
+        editorLabel: 
+        editorHelp: Point light
+        defaultValue: 300
+        choices: []
+        flags: []
+    entityBases: []
+    lastSavePath: C:/Dev/Projects/hidden_unity/Assets/Hidden/Tools/TrenchBroom/hidden.fgd

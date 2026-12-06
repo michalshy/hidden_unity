@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 283eda977fe54ad489614379617a8fbd, type: 3}
   m_Name: ScopaProjectSettings
   m_EditorClassIdentifier: Scopa.Runtime::Scopa.ScopaProjectSettings
-  defaultMapImportConfig: {fileID: 0}
+  defaultMapImportConfig: {fileID: 11400000, guid: 8a4e75a4488c62a4eabb4f625c84da88, type: 2}
   editorTextureResolution: 1
   defaultTexSize: 128
   defaultMaterial: {fileID: 0}
