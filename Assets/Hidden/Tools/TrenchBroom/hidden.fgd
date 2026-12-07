@@ -1,6 +1,6 @@
 // ======================================================================
 // FGD for hidden_unity 0.1.0
-// generated on niedziela, 6 grudnia 2026 19:41
+// generated on niedziela, 6 grudnia 2026 21:06
 // ======================================================================
 
 
@@ -10,7 +10,7 @@
 
 ]
 
-@PointClass size(-16 -16 -16, 16 16 16) color(0 255 0) = info_player_start : ""
+@PointClass size(-16 -16 -32, 16 16 32) color(0 255 0) = info_player_start : ""
 [
     angle(integer): "" : 0 : "Player spawn point"
 ]

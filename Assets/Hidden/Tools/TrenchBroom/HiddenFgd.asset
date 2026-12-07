@@ -35,7 +35,7 @@ MonoBehaviour:
       classType: 0
       editorSize:
         m_Center: {x: 0, y: 0, z: 0}
-        m_Extent: {x: 16, y: 32, z: 16}
+        m_Extent: {x: 16, y: 16, z: 32}
       editorColor:
         serializedVersion: 2
         rgba: 4278255360
