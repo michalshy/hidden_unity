@@ -92,8 +92,12 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5126527961139664760, guid: 035bf1ba97d19214580cfe6f5a29fdc3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -4.79379
+      objectReference: {fileID: 0}
+    - target: {fileID: 5126527961139664760, guid: 035bf1ba97d19214580cfe6f5a29fdc3, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.4100014
+      value: 1.7000012
       objectReference: {fileID: 0}
     - target: {fileID: 5242107653240477476, guid: 035bf1ba97d19214580cfe6f5a29fdc3, type: 3}
       propertyPath: m_IsActive
@@ -182,11 +186,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   measurePoints:
-  - {fileID: 0}
-  - {fileID: 5520700960328716957}
-  - {fileID: 0}
+  - {fileID: 8776631743416262039}
+  - {fileID: 1202668828412604585}
+  mask:
+    serializedVersion: 2
+    m_Bits: 1
 --- !u!4 &7750633175459939235 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6556307555316582679, guid: 035bf1ba97d19214580cfe6f5a29fdc3, type: 3}
+  m_PrefabInstance: {fileID: 3563307397667556020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8776631743416262039 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5242107653240477475, guid: 035bf1ba97d19214580cfe6f5a29fdc3, type: 3}
   m_PrefabInstance: {fileID: 3563307397667556020}
   m_PrefabAsset: {fileID: 0}
