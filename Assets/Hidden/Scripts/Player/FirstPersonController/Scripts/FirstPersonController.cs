@@ -5,6 +5,19 @@ using UnityEngine.InputSystem;
 
 namespace StarterAssets
 {
+	public enum MoveState
+	{
+		WALK,
+		RUN,
+		CROUCH,
+	}
+
+	public enum Posture
+	{
+		STAND,
+		CROUCH
+	}
+
 	[RequireComponent(typeof(CharacterController))]
 #if ENABLE_INPUT_SYSTEM
 	[RequireComponent(typeof(PlayerInput))]
@@ -12,49 +25,20 @@ namespace StarterAssets
 	public class FirstPersonController : MonoBehaviour
 	{
 		[Header("Player")]
-		[Tooltip("Move speed of the character in m/s")]
-		public float MoveSpeed = 4.0f;
-		[Tooltip("Sprint speed of the character in m/s")]
-		public float SprintSpeed = 6.0f;
-		[Tooltip("Crouch speed of the character")]
-		public float CrouchSpeed = 2.0f;
-		[Tooltip("Rotation speed of the character")]
-		public float RotationSpeed = 1.0f;
-		[Tooltip("Acceleration and deceleration")]
-		public float SpeedChangeRate = 10.0f;
 
-		[Space(10)]
-		[Tooltip("The height the player can jump")]
-		public float JumpHeight = 1.2f;
-		[Tooltip("The character uses its own gravity value. The engine default is -9.81f")]
-		public float Gravity = -15.0f;
-
-		[Space(10)]
-		[Tooltip("Time required to pass before being able to jump again. Set to 0f to instantly jump again")]
-		public float JumpTimeout = 0.1f;
-		[Tooltip("Time required to pass before entering the fall state. Useful for walking down stairs")]
-		public float FallTimeout = 0.15f;
-
-		[Header("Player Grounded")]
-		[Tooltip("If the character is grounded or not. Not part of the CharacterController built in grounded check")]
-		public bool Grounded = true;
 		[Tooltip("What layers the character uses as ground")]
 		public LayerMask GroundLayers;
 
 		[Header("Cinemachine")]
 		[Tooltip("The follow target set in the Cinemachine Virtual Camera that the camera will follow")]
 		public GameObject CinemachineCameraTarget;
-		[Tooltip("How far in degrees can you move the camera up")]
-		public float TopClamp = 90.0f;
-		[Tooltip("How far in degrees can you move the camera down")]
-		public float BottomClamp = -90.0f;
-		[SerializeField] private float crouchHeight = 1f;
-        [SerializeField] float crouchEyeHeight = 0.8f;
-        [SerializeField] float eyeHeightSpeed = 4f;
-        [SerializeField] float leanSpeed = 10f;      
-        [SerializeField] float maxLeanOffset = 0.5f; 
-        [SerializeField] float maxLeanAngle = 10f;   
-        float _lean;                              
+
+		[Header("Movement")]
+		public PlayerMovement MoveData;
+		private MoveState moveState;
+		private Posture posture;
+		private bool grounded = true;
+        float lean;                              
 
 
         // cinemachine
@@ -72,7 +56,6 @@ namespace StarterAssets
 
 		// crouch
 		private bool wantsCrouch;
-		private bool isCrouching;
 		private float playerHeight;
 		private float standEyeHeight;
 	
@@ -82,6 +65,10 @@ namespace StarterAssets
 		private CharacterController _controller;
 		private StarterAssetsInputs _input;
 		private GameObject _mainCamera;
+
+		public MoveState GetMoveState => moveState;
+		public Posture GetPostureState => posture;
+		public bool IsGrounded => grounded;
 
 		private const float _threshold = 0.01f;
 
@@ -108,6 +95,8 @@ namespace StarterAssets
 
 		private void Start()
 		{
+			moveState = MoveState.WALK;
+
 			_controller = GetComponent<CharacterController>();
 			_input = GetComponent<StarterAssetsInputs>();
 #if ENABLE_INPUT_SYSTEM
@@ -117,8 +106,8 @@ namespace StarterAssets
 #endif
 
 			// reset our timeouts on start
-			_jumpTimeoutDelta = JumpTimeout;
-			_fallTimeoutDelta = FallTimeout;
+			_jumpTimeoutDelta = MoveData.JumpTimeout;
+			_fallTimeoutDelta = MoveData.FallTimeout;
 
 			playerHeight = _controller.height;
 			standEyeHeight = CinemachineCameraTarget.transform.localPosition.y;
@@ -127,8 +116,9 @@ namespace StarterAssets
 		private void Update()
 		{
 			GroundedCheck();
+			ResolveState();
 			JumpAndGravity();
-			Crouch();
+			ApplyPosture();
 			UpdateEyeHeight();
 			Move();
 			Lean();
@@ -146,8 +136,57 @@ namespace StarterAssets
             Vector3 origin = transform.position + Vector3.up * (r + 0.05f);
 
             var hit = Physics.SphereCast(origin, r, new Vector3(.0f, -1.0f, .0f), out RaycastHit hitInfo, 0.15f,  GroundLayers, QueryTriggerInteraction.Ignore);
-            Grounded = hit && Vector3.Angle(hitInfo.normal, Vector3.up) <= _controller.slopeLimit;
+            grounded = hit && Vector3.Angle(hitInfo.normal, Vector3.up) <= _controller.slopeLimit;
         }
+
+		private void ResolveState()
+		{
+			// Check posture state
+			if (_input.crouch)
+			{
+				wantsCrouch = !wantsCrouch;
+				_input.sprint = false;
+				_input.crouch = false;
+			}
+
+			if (_input.sprint)
+			{
+				wantsCrouch = false;
+			}
+		
+			if (wantsCrouch)
+			{
+				posture = Posture.CROUCH;
+			}
+			else
+			{
+				if (CanStand())
+				{
+					posture = Posture.STAND;
+				}
+				else
+				{
+					posture = Posture.CROUCH;
+				}
+			}
+
+			// check movement state
+			if (posture == Posture.CROUCH)
+			{
+				moveState = MoveState.CROUCH;
+			}
+			else
+			{
+				if (_input.sprint)
+				{
+					moveState = MoveState.RUN;
+				}
+				else
+				{
+					moveState = MoveState.WALK;
+				}
+			}		
+		}
 
 		private void CameraRotation()
 		{
@@ -157,32 +196,32 @@ namespace StarterAssets
 				//Don't multiply mouse input by Time.deltaTime
 				float deltaTimeMultiplier = _input.lookFromTouch ? Time.deltaTime : 1.0f;
 
-                _cinemachineTargetPitch += _input.look.y * RotationSpeed * deltaTimeMultiplier;
-				_rotationVelocity = _input.look.x * RotationSpeed * deltaTimeMultiplier;
+                _cinemachineTargetPitch += _input.look.y * MoveData.RotationSpeed * deltaTimeMultiplier;
+				_rotationVelocity = _input.look.x * MoveData.RotationSpeed * deltaTimeMultiplier;
 
 				// clamp our pitch rotation
-				_cinemachineTargetPitch = ClampAngle(_cinemachineTargetPitch, BottomClamp, TopClamp);
+				_cinemachineTargetPitch = ClampAngle(_cinemachineTargetPitch, MoveData.BottomClamp, MoveData.TopClamp);
 
 				// rotate the player left and right
 				transform.Rotate(Vector3.up * _rotationVelocity);
 			}
 			// Update Cinemachine camera target pitch
-			CinemachineCameraTarget.transform.localRotation = Quaternion.Euler(_cinemachineTargetPitch, 0f, -_lean * maxLeanAngle);
+			CinemachineCameraTarget.transform.localRotation = Quaternion.Euler(_cinemachineTargetPitch, 0f, -lean * MoveData.MaxLeanAngle);
 		}
 
 		private void Move()
 		{
 			// set target speed based on move speed, sprint speed and if sprint is pressed
-			float targetSpeed = MoveSpeed;
+			float targetSpeed = MoveData.MoveSpeed;
 			
-			if (isCrouching)
+			if (moveState == MoveState.CROUCH)
 			{
-				targetSpeed = CrouchSpeed;
+				targetSpeed = MoveData.CrouchSpeed;
 			}
 
-			if (_input.sprint)
+			if (moveState == MoveState.RUN)
 			{
-				targetSpeed = SprintSpeed;
+				targetSpeed = MoveData.SprintSpeed;
 			}
 
 			// a simplistic acceleration and deceleration designed to be easy to remove, replace, or iterate upon
@@ -202,7 +241,7 @@ namespace StarterAssets
 			{
 				// creates curved result rather than a linear one giving a more organic speed change
 				// note T in Lerp is clamped, so we don't need to clamp our speed
-				_speed = Mathf.Lerp(currentHorizontalSpeed, targetSpeed * inputMagnitude, Time.deltaTime * SpeedChangeRate);
+				_speed = Mathf.Lerp(currentHorizontalSpeed, targetSpeed * inputMagnitude, Time.deltaTime * MoveData.SpeedChangeRate);
 
 				// round speed to 3 decimal places
 				_speed = Mathf.Round(_speed * 1000f) / 1000f;
@@ -232,25 +271,25 @@ namespace StarterAssets
             float target = _input.move == Vector2.zero ? _input.lean : 0f;
 
             Vector3 head = transform.position + Vector3.up * CinemachineCameraTarget.transform.localPosition.y;
-            float allowed = maxLeanOffset;
-            _lean = Mathf.MoveTowards(_lean, target, leanSpeed * Time.deltaTime);
-            if (_lean != 0f && Physics.SphereCast(head, 0.2f, transform.right * Mathf.Sign(_lean), out var hit, maxLeanOffset, GroundLayers, QueryTriggerInteraction.Ignore))
+            float allowed = MoveData.MaxLeanOffset;
+            lean = Mathf.MoveTowards(lean, target, MoveData.LeanSpeed * Time.deltaTime);
+            if (lean != 0f && Physics.SphereCast(head, 0.2f, transform.right * Mathf.Sign(lean), out var hit, MoveData.MaxLeanOffset, GroundLayers, QueryTriggerInteraction.Ignore))
             {
                 allowed = Mathf.Max(0f, hit.distance - 0.05f);
             }
 
             var t = CinemachineCameraTarget.transform;
             Vector3 p = t.localPosition;
-            p.x = _lean * allowed;   
+            p.x = lean * allowed;   
             t.localPosition = p;
         }
 
 		private void JumpAndGravity()
 		{
-			if (Grounded)
+			if (grounded)
 			{
 				// reset the fall timeout timer
-				_fallTimeoutDelta = FallTimeout;
+				_fallTimeoutDelta = MoveData.FallTimeout;
 
 				// stop our velocity dropping infinitely when grounded
 				if (_verticalVelocity < 0.0f)
@@ -262,7 +301,7 @@ namespace StarterAssets
 				if (_input.jump && _jumpTimeoutDelta <= 0.0f)
 				{
 					// the square root of H * -2 * G = how much velocity needed to reach desired height
-					_verticalVelocity = Mathf.Sqrt(JumpHeight * -2f * Gravity);
+					_verticalVelocity = Mathf.Sqrt(MoveData.JumpHeight * -2f * MoveData.Gravity);
 				}
 
 				// jump timeout
@@ -274,7 +313,7 @@ namespace StarterAssets
 			else
 			{
 				// reset the jump timeout timer
-				_jumpTimeoutDelta = JumpTimeout;
+				_jumpTimeoutDelta = MoveData.JumpTimeout;
 
 				// fall timeout
 				if (_fallTimeoutDelta >= 0.0f)
@@ -289,49 +328,30 @@ namespace StarterAssets
 			// apply gravity over time if above terminal (multiply by delta time twice to linearly speed up over time)
 			if (_verticalVelocity > _terminalVelocity)
 			{
-				_verticalVelocity += Gravity * Time.deltaTime;
+				_verticalVelocity += MoveData.Gravity * Time.deltaTime;
 			}
 		}
 
-		private void Crouch()
+		private void ApplyPosture()
 		{
-            if (_input.crouch)
-			{
-				wantsCrouch = !wantsCrouch;
-				_input.crouch = false;
-
-				if (wantsCrouch)
-				{
-					if (_input.sprint)
-					{
-						_input.sprint = false;
-					}
-				}
-			}
-
-            if (wantsCrouch)
+            if (posture == Posture.CROUCH)
             {
-                _controller.height = crouchHeight;
-				_controller.center = new Vector3(.0f, crouchHeight / 2.0f, .0f);
-                isCrouching = true;
+                _controller.height = MoveData.CrouchHeight;
+				_controller.center = new Vector3(.0f, MoveData.CrouchHeight / 2.0f, .0f);
             }
-            if (!wantsCrouch && isCrouching)
+            if (posture == Posture.STAND)
             {
-                if (CanStand())
-                {
-                    _controller.height = playerHeight;
-                    _controller.center = new Vector3(.0f, playerHeight / 2.0f, .0f);
-                    isCrouching = false;
-                }
+				_controller.height = playerHeight;
+				_controller.center = new Vector3(.0f, playerHeight / 2.0f, .0f);
             }
         }
 
 		private void UpdateEyeHeight()
 		{
             var t = CinemachineCameraTarget.transform;
-            float target = isCrouching ? crouchEyeHeight : standEyeHeight;
+            float target = posture == Posture.CROUCH ? MoveData.CrouchEyeHeight : standEyeHeight;
             Vector3 p = t.localPosition;
-            p.y = Mathf.MoveTowards(p.y, target, eyeHeightSpeed * Time.deltaTime);
+            p.y = Mathf.MoveTowards(p.y, target, MoveData.EyeHeightSpeed * Time.deltaTime);
             t.localPosition = p;
         }
 
