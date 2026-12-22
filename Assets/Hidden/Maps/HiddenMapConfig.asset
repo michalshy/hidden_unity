@@ -26,5 +26,5 @@ MonoBehaviour:
     layer: 0
     castShadows: 2
     entityPrefab: {fileID: 0}
-    meshPrefab: {fileID: 0}
+    meshPrefab: {fileID: 5106230776418865170, guid: 3a8acc0b4c4434843810c6f02edf4880, type: 3}
     fgdAsset: {fileID: 11400000, guid: 559a464d8cecdd5438a4fbf99637b7ff, type: 2}

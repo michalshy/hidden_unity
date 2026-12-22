@@ -14,6 +14,5 @@ public class PlayerVisibility : MonoBehaviour
         {
             value = Mathf.Max(LightQuery.At(point.position, mask), value);
         }
-        Debug.Log(value);
     }
 }

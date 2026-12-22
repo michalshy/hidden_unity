@@ -14,6 +14,7 @@ public class PlayerMovement : ScriptableObject
     public float Gravity;
     public float JumpTimeout;
     public float FallTimeout;
+    public float LandThreshold;
     [Space(10)]
     public float CrouchHeight;
     public float CrouchEyeHeight;

@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -38,6 +39,7 @@ namespace StarterAssets
 		private MoveState moveState;
 		private Posture posture;
 		private bool grounded = true;
+		private bool was_grounded = true;
         float lean;                              
 
 
@@ -71,6 +73,7 @@ namespace StarterAssets
 		public bool IsGrounded => grounded;
 
 		private const float _threshold = 0.01f;
+		public event Action<float> Landed;
 
 		private bool IsCurrentDeviceMouse
 		{
@@ -286,8 +289,15 @@ namespace StarterAssets
 
 		private void JumpAndGravity()
 		{
+			Debug.Log(_verticalVelocity);
+
 			if (grounded)
 			{
+				if (!was_grounded && _verticalVelocity < MoveData.LandThreshold) // those values are negative
+				{
+					Landed?.Invoke(_verticalVelocity);
+				}
+
 				// reset the fall timeout timer
 				_fallTimeoutDelta = MoveData.FallTimeout;
 
@@ -309,6 +319,8 @@ namespace StarterAssets
 				{
 					_jumpTimeoutDelta -= Time.deltaTime;
 				}
+
+				was_grounded = true;
 			}
 			else
 			{
@@ -323,6 +335,7 @@ namespace StarterAssets
 
 				// if we are not grounded, do not jump
 				_input.jump = false;
+				was_grounded = false;
 			}
 
 			// apply gravity over time if above terminal (multiply by delta time twice to linearly speed up over time)

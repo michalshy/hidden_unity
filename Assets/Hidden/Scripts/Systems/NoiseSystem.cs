@@ -21,6 +21,24 @@ public class NoiseSystem : MonoBehaviour
     [SerializeField] private float debugDuration = 1f;
     private readonly List<(Noise noise, float time)> debugNoises = new();
 
+    public static NoiseSystem Instance { get; private set; }
+
+    void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Debug.LogError($"Second NoiseSystem on {name}, ignoring it.", this);
+            return;
+        }
+        Instance = this;
+    }
+
+    void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
     public void PushNoise(Noise noise)
     {
 #if UNITY_EDITOR
